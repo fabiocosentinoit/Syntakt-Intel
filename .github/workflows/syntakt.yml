@@ -1,0 +1,34 @@
+name: Syntakt Intel Monterey
+'on':
+  push:
+    paths:
+      - '.github/workflows/syntakt.yml'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  vst3:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      CMAKE_OSX_ARCHITECTURES: x86_64
+      MACOSX_DEPLOYMENT_TARGET: '12.0'
+      CMAKE_BUILD_PARALLEL_LEVEL: '3'
+      NO_INSTALL: '1'
+      ST_PRECOPY: '0'
+    steps:
+      - name: Prepara gli strumenti e i sorgenti
+        shell: bash
+        run: |
+          set -eo pipefail
+          test "$(uname -m)" = x86_64
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --only-binary=:all: cmake==3.31.6 ninja==1.11.1.4
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          git init -q repo
+          cd repo
+          git remote add origin https://github.com/xerydian/elektron-emu.git
+          rev=30ba7a5c8cf1782094d83d3b14468a09e6738336
+          git fetch --depth=1 origin "$rev"
+          git checkout "$rev" -- Syntakt/source
+          cd Syntakt/source
+          chmod +x core/scripts/*.sh vst/scripts/*.sh vst/scripts/*.py
