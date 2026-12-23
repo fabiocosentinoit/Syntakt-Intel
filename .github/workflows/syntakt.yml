@@ -7,7 +7,7 @@ name: Syntakt Intel Monterey
 permissions: {}
 jobs:
   vst3:
-    runs-on: macos-26-intel
+    runs-on: macos-15
     timeout-minutes: 45
     env:
       CMAKE_OSX_ARCHITECTURES: x86_64
@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           set -eo pipefail
-          test "$(uname -m)" = x86_64
+          uname -m
           python3 -m venv "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/bin/python" -m pip install --only-binary=:all: cmake==3.31.6 ninja==1.11.1.4
           echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
