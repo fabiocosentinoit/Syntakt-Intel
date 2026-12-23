@@ -32,3 +32,30 @@ jobs:
           git checkout "$rev" -- Syntakt/source
           cd Syntakt/source
           chmod +x core/scripts/*.sh vst/scripts/*.sh vst/scripts/*.py
+
+          sed -i '' 's/-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0/-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DCMAKE_OSX_ARCHITECTURES=x86_64/' vst/scripts/build-mac.sh
+
+      - name: Compila Syntakt Intel
+        shell: bash
+        run: |
+          set -eo pipefail
+          cd repo/Syntakt/source
+          bash vst/scripts/build-mac.sh "$RUNNER_TEMP/st"
+
+      - name: Verifica e comprimi il plugin
+        shell: bash
+        run: |
+          set -eo pipefail
+          bundle="$RUNNER_TEMP/st/mac/vst-build/bin/syntakt.vst3"
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
+          lipo -verify_arch x86_64 "$bundle/Contents/MacOS/$exe"
+          codesign --verify --strict "$bundle"
+          ditto -c -k --sequesterRsrc --keepParent "$bundle" Syntakt-Intel.zip
+
+      - name: Salva il plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: Syntakt-Monterey
+          path: Syntakt-Intel.zip
+          if-no-files-found: error
+          retention-days: 7
