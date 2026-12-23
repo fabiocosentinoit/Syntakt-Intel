@@ -7,7 +7,7 @@ name: Syntakt Intel Monterey
 permissions: {}
 jobs:
   vst3:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       CMAKE_OSX_ARCHITECTURES: x86_64
